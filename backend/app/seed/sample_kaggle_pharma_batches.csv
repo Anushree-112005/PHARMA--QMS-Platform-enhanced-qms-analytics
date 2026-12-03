@@ -1,0 +1,13 @@
+batch_id,product_code,dosage_form,batch_size,dissolution_rate,assay_potency,tablet_weight,impurities,status,defect_issue
+KG-B26101,PRD-ATV,Tablet,120000,88.4,99.8,501.2,0.12,RELEASED,None
+KG-B26102,PRD-ATV,Tablet,120000,89.1,100.1,498.5,0.15,RELEASED,None
+KG-B26103,PRD-ATV,Tablet,120000,87.6,99.5,502.8,0.18,RELEASED,None
+KG-B26104,PRD-ATV,Tablet,120000,85.2,99.2,504.1,0.22,RELEASED,None
+KG-B26105,PRD-ATV,Tablet,120000,83.9,98.9,507.4,0.28,RELEASED,Minor dissolution decrease noted
+KG-B26106,PRD-ATV,Tablet,120000,81.4,98.4,510.2,0.35,RELEASED,Moisture level elevated in granulation
+KG-B26107,PRD-ATV,Tablet,120000,78.2,98.1,514.8,0.48,ON_HOLD,Out-of-Specification: Dissolution Q(45) below LSL 80.0%
+KG-B26108,PRD-ATV,Tablet,120000,77.5,97.8,516.3,0.52,ON_HOLD,Critical OOS: Excipient lot interaction suspected
+KG-B26109,PRD-MET,Tablet,150000,92.4,101.2,525.0,0.08,RELEASED,None
+KG-B26110,PRD-MET,Tablet,150000,93.1,100.8,524.2,0.09,RELEASED,None
+KG-B26111,PRD-MET,Tablet,150000,91.8,100.4,528.9,0.11,RELEASED,Weight variation warning
+KG-B26112,PRD-MET,Tablet,150000,88.9,99.9,534.5,0.14,ON_HOLD,Feeder speed oscillation on Compression Rotary 2

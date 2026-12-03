@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>PharmaAI Software Architecture Document</title>
+<style>
+@page {
+    size: A4;
+    margin: 20mm;
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.6;
+    font-size: 11pt;
+    padding: 0;
+    margin: 0;
+}
+h1 {
+    color: #0f172a;
+    font-size: 22pt;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 6px;
+    margin-top: 24pt;
+    page-break-after: avoid;
+}
+h2 {
+    color: #0369a1;
+    font-size: 15pt;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-top: 18pt;
+    page-break-after: avoid;
+}
+h3 {
+    color: #334155;
+    font-size: 12pt;
+    margin-top: 14pt;
+    page-break-after: avoid;
+}
+p, li {
+    color: #334155;
+}
+.table-wrap {
+    margin: 14px 0;
+    overflow-x: auto;
+    page-break-inside: avoid;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    background: #ffffff;
+}
+th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    text-align: left;
+}
+th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+}
+tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 8.5pt;
+    overflow-x: auto;
+    page-break-inside: avoid;
+}
+code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 9pt;
+    background: #f1f5f9;
+    padding: 2px 4px;
+    border-radius: 3px;
+    color: #0369a1;
+}
+.alert {
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-left: 4px solid #ef4444;
+    background: #fef2f2;
+    border-radius: 0 4px 4px 0;
+}
+.alert-warning {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+}
+.alert-note {
+    border-left-color: #3b82f6;
+    background: #eff6ff;
+}
+hr {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+}
+</style>
+</head>
+<body>
+<h1>PharmaAI — Software Architecture Summary (Concise GxP Specification)</h1><h2>1. System Overview & Core Purpose</h2><p><strong>PharmaAI</strong> is an enterprise intelligence platform bridging pharmaceutical Quality Management Systems (QMS), specification compliance, and regulatory document intelligence.</p><ul><li>**Operating Standards:** US FDA 21 CFR Part 11, EU Annex 11, ICH Q8–Q12.</li></ul><ul><li>**Strict Compute Rule:** **The LLM never calculates numbers.** Statistical Process Control (SPC, Nelson Rules 1–8, Cpk, CUSUM, EWMA), OEE, and forecast errors (WAPE) are strictly computed by Python math algorithms (`numpy`, `scipy`).</li></ul><ul><li>**Core Capabilities:**</li></ul><p>  1. <strong>GxP QMS Workflows:</strong> Event triage, Phase I/II investigations, 5-Whys/6M RCA, CAPA, change control, QbD, and SLA extensions.</p><p>  2. <strong>Variant Analysis Engine:</strong> 3-tab specification library comparing batch records/CoAs against release criteria (<code>NLT</code>, <code>NMT</code>, <code>RANGE</code>, <code>EQUAL</code>).</p><p>  3. <strong>Knowledge Center (RAG):</strong> Multi-file semantic search and Q&A over dossiers/SOPs with mandatory bracketed citations and strict abstention.</p><hr/><h2>2. Technology Stack & Runtime</h2><div class="table-wrap"><table><thead><tr><th>Layer</th><th>Technologies & Exact Versions</th><th>Purpose & Location</th></tr></thead><tbody><tr><td>**Frontend**</td><td>React `18.3.1`, TypeScript `5.2.2`, Vite `5.3.1`, Tailwind CSS `3.4.4`, Recharts `2.12.7`, Lucide-React `0.344.0`</td><td>Single-Page Application (SPA) on Port `5173`. Tab routing in `App.tsx` & `AppShell.tsx`.</td></tr><tr><td>**Backend**</td><td>Python `3.12`, FastAPI `0.143.0`, Starlette `1.7.0`, Uvicorn `0.54.0`, Pydantic v2 `2.14.1`</td><td>REST API on Port `8000`. Async request handling, Pydantic validation schemas.</td></tr><tr><td>**Database**</td><td>PostgreSQL / SQLite with SQLAlchemy `2.1.4` (Async Engine), `asyncpg 0.32.0`, `aiosqlite 0.22.1`</td><td>Relational storage; pool pre-pinging; soft-delete pattern (`is_deleted=True`).</td></tr><tr><td>**AI / RAG**</td><td>Ollama on Port `11434` (`nemotron-3-nano:30b`, `gpt-oss:120b`, `gemma4:31b`), `nomic-embed-text` (768-dim)</td><td>Local LLM inference & embeddings. In-memory `VectorIndexCache` (NumPy dot product).</td></tr><tr><td>**Doc Parsers**</td><td>PyPDF `6.20.1`, Python-Docx `1.2.0`, Native Python `zipfile` + `xml.etree` (PPTX parser)</td><td>Text & table extraction for PDF, DOCX, PPTX. (Excel/CSV blocked by design).</td></tr><tr><td>**Security**</td><td>Python-Jose `3.5.0` (JWT HS256), Passlib `1.7.4`, Bcrypt `5.0.0`</td><td>User authentication, token issuance, password challenge for electronic signatures.</td></tr></tbody></table></div><hr/><h2>3. High-Level Architecture Diagram</h2><pre><code class="language-mermaid">graph TD
+    User["QA Specialist / Manager"] --&gt;|Browser / Port 5173| Frontend["React 18 SPA (AppShell + Recharts)"]
+    Frontend --&gt;|REST API / Port 8000| Backend["FastAPI 0.143.0 (Uvicorn ASGI)"]
+    
+    Backend --&gt; R_Auth["/api/v1/auth (JWT Login)"]
+    Backend --&gt; R_QMS["/api/v1/qms (11 Quality Modules)"]
+    Backend --&gt; R_VA["/api/v1/variant-analysis (3-Tab Spec Engine)"]
+    Backend --&gt; R_KC["/api/v1/knowledge (RAG &amp; Ingestion)"]
+    Backend --&gt; R_Agents["/api/v1/agents (Part 11 Signoffs)"]
+    Backend --&gt; R_Audit["/api/v1/audit (AuditLog Query)"]
+    
+    R_QMS --&gt; Engine_SPC["Pure Python Analytics (Nelson 1-8, Cpk)"]
+    R_VA --&gt; Engine_VComp["VariantComparator (NLT, NMT, RANGE)"]
+    R_KC --&gt; Engine_RAG["HybridSearch (Vector + BM25 RRF k=60)"]
+    
+    Engine_RAG --&gt; Ollama["Ollama Inference Server (Port 11434)"]
+    Backend --&gt; DB[("PostgreSQL / SQLite Storage")]
+    Engine_RAG --&gt; VectorCache[("In-Memory VectorIndexCache (NumPy)")]</code></pre><hr/><h2>4. Frontend Structure & Navigation</h2><p>The frontend replaces <code>react-router</code> with stateful tab navigation in <code>frontend/src/App.tsx</code>:</p><ol><li>**Executive Oversight:**</li></ol><p>   - <code>qms-dashboard</code> (<code>ExecutiveQMSDashboardView</code>): Site-wide KPIs, overdue stats, risk heatmaps.</p><p>   - <code>qms-register</code> (<code>QualityEventRegisterView</code>): Universal event intake (Deviations, OOS, Complaints).</p><ol><li>**Core GxP Quality Workflows:**</li></ol><p>   - <code>qms-deviations</code> & <code>qms-investigations</code> (<code>DeviationsAndOOSView</code>): Phase I Lab & Phase II Mfg investigations with lot quarantine disposition.</p><p>   - <code>qms-rca</code> (<code>RootCauseAnalysisView</code>): 5-Whys cause tree and 6M Ishikawa Fishbone diagrams.</p><p>   - <code>qms-capas</code> (<code>CAPAManagementView</code>): Action plans, assignments, and lifecycle tracking.</p><p>   - <code>qms-changes</code> (<code>ChangeControlView</code>): Change impact assessment and regulatory filing evaluation (<code>CBE-30</code>, <code>PAS</code>).</p><ol><li>**Compliance, QbD & Analytics:**</li></ol><p>   - <code>qms-qbd</code> (<code>QbDGuidelineView</code>): Product CQAs, CPPs, Design Space limits, ICH Q8–Q12.</p><p>   - <code>qms-trending</code> (<code>QMSTrendingAnalyticsView</code>): Real-time SPC control charts and capability analysis.</p><p>   - <code>qms-sla</code> (<code>SLAEffectivenessView</code>): Formal due date extension approvals and 30/60/90-day recurrence checks.</p><ol><li>**Document Intelligence & Governance:**</li></ol><p>   - <code>variant-analysis</code> (<code>VariantAnalysisView</code>, 130 KB): 3-tab specification comparison workspace.</p><p>   - <code>knowledge-center</code> (<code>KnowledgeCenterView</code>, 51 KB): Document repository & grounded multi-document chat.</p><p>   - <code>approvals</code> (<code>ApprovalsView</code>): 21 CFR Part 11 pending electronic signature queue.</p><hr/><h2>5. Backend Architecture & Mounted Routers</h2><h3>Active Routers (Mounted in `backend/app/main.py`)</h3><ul><li>`/api/v1/auth`: JWT login (`POST /token`) and user identity (`GET /me`).</li></ul><ul><li>`/api/v1/qms`: 17 endpoints managing Quality Events, Investigations, RCAs, CAPAs, Change Controls, QbD records, Effectiveness Checks, and SLA Extensions.</li></ul><ul><li>`/api/v1/variant-analysis`: 19 endpoints managing Spec Library uploads, session creation, input document processing, deterministic analysis, consolidated matrix, CSV export, and QMS linkage.</li></ul><ul><li>`/api/v1/knowledge`: 7 endpoints managing multi-file uploads, deletion, re-processing, and grounded Q&A (`POST /query`).</li></ul><ul><li>`/api/v1/agents`: 5 endpoints managing agent runs, SSE streaming, and 21 CFR Part 11 approval decisions.</li></ul><ul><li>`/api/v1/audit` & `/api/v1/events`: Append-only audit logs and real-time system event telemetry.</li></ul><h3>Un-routed Legacy Modules (Dead Code in `backend/app/api/`)</h3><p><code>jobs.py</code>, <code>manufacturing.py</code>, <code>quality.py</code>, <code>regulatory.py</code>, <code>supply.py</code>, <code>models_benchmark.py</code> exist in the folder but are <strong>not registered</strong> in <code>main.py</code>.</p><hr/><h2>6. Variant Analysis Engine (Specification Comparison Pipeline)</h2><ol><li>**Tab 1 — Specification Library:** Ingests master release specs (PDF/DOCX). Automatically segments numbered clauses (`REQ-001`), test parameters, acceptance thresholds, units, and operators (`NLT`, `NMT`, `RANGE`, `EQUAL`).</li></ol><ol><li>**Tab 2 — Input Documents:** Multi-document drag-and-drop upload for batch production records (BPRs) and supplier CoAs. Checksums (SHA-256) prevent duplicate evaluation.</li></ol><ol><li>**Tab 3 — Results & Consolidated Matrix:**</li></ol><p>   - Compares observed readings with specification limits.</p><p>   - Assigns status: <code>PASS</code>, <code>FAIL</code>, <code>REVIEW</code> (uncertain), <code>MISSING</code> (unreported).</p><p>   - Calculates mathematical deltas (e.g., observed 75 N vs spec 80–120 N $\rightarrow$ Delta: -5.0 N).</p><p>   - Generates a consolidated parameter $\times$ document pivot matrix.</p><p>   - One-click button links failing variants directly to a new QMS Deviation or OOS record.</p><p>   - Exports complete results to CSV.</p><hr/><h2>7. Knowledge Center & RAG Pipeline</h2><ol><li>**Ingestion:** Parses PDF (`pypdf`), DOCX (`python-docx`), and PPTX (built-in XML zip parser). Excel/CSV files are rejected.</li></ol><ol><li>**Chunking & Embeddings:** Generates page-aware chunks enriched with section and clause metadata. Vectorized using `nomic-embed-text` (768 dimensions) via local Ollama.</li></ol><ol><li>**Hybrid Search:** Combines dense cosine similarity (in-memory NumPy dot products) with sparse BM25 token matching using Reciprocal Rank Fusion ($RRF, k=60$).</li></ol><ol><li>**Grounded Generation:**</li></ol><p>   - Top chunks are re-ranked and formatted with bracketed source tags (e.g. <code>[BMR_Batch_8821.pdf, Page 4]</code>).</p><p>   - System prompt strictly forbids guessing. If evidence is lacking, the model must explicitly abstain: <em>"The documentation does not contain this information."</em></p><p>   - Generated citations are validated against retrieved chunks to strip hallucinations.</p><hr/><h2>8. Database Architecture & Key ORM Entities</h2><p>All models inherit from <code>BaseModel</code> (<code>backend/app/models/base.py</code>) providing UUID primary keys, UTC timestamps, <code>created_by</code>, and soft-delete (<code>is_deleted=True</code>).</p><div class="table-wrap"><table><thead><tr><th>Entity Model</th><th>Table Name</th><th>Key Attributes</th></tr></thead><tbody><tr><td>`AuditLog`</td><td>`audit_logs`</td><td>Append-only log: `action`, `entity_type`, `entity_id`, `performed_by`, `user_role`, `reason`, `before_state` (JSON), `after_state` (JSON), `timestamp`.</td></tr><tr><td>`QualityEvent`</td><td>`quality_events`</td><td>`event_no` (indexed unique), `title`, `event_type`, `severity`, `status` (`Triage` $\rightarrow$ `Closed`), `due_date`, `is_overdue`, downstream linkage IDs.</td></tr><tr><td>`Investigation`</td><td>`investigations`</td><td>`investigation_no`, `investigation_type` (Phase I Lab / Phase II Mfg), `status`, `retest_results` (JSON), `lot_disposition` (`Quarantine`/`Release`/`Reject`).</td></tr><tr><td>`RCARecord`</td><td>`rca_records`</td><td>`methodology` (`5-Whys`, `Fishbone 6M`), `five_whys_data` (JSON), `fishbone_data` (JSON), `primary_category`, `root_cause_statement`.</td></tr><tr><td>`ChangeControl`</td><td>`change_controls`</td><td>`change_type`, `classification`, `impact_assessment` (JSON), `regulatory_filing_type` (`None`, `Annual Report`, `CBE-30`, `PAS`).</td></tr><tr><td>`EffectivenessCheck`</td><td>`effectiveness_checks`</td><td>`scheduled_interval_days` (30/60/90/180), `criteria`, `check_method`, `recurrence_observed` (Boolean), `status` (`Effective`/`Ineffective`).</td></tr><tr><td>`ExtensionRequest`</td><td>`extension_requests`</td><td>`record_type`, `extension_days`, `justification_category`, `detailed_reason`, `status` (`PENDING`/`APPROVED`/`REJECTED`).</td></tr><tr><td>`QbDRecord`</td><td>`qbd_records`</td><td>`product_code`, `ich_guideline` (Q8–Q12), `cqa_name`, `cpp_name`, `proven_acceptable_range`, `design_space_limits`, `rpn_score`.</td></tr><tr><td>`AnalysisSession`</td><td>`analysis_sessions`</td><td>`session_code`, `status` (`CREATED` $\rightarrow$ `COMPLETED`), `spec_document_id`, `summary_metrics` (JSON pass/fail rates).</td></tr><tr><td>`SpecDocument`</td><td>`spec_documents`</td><td>`filename`, `file_type`, `file_hash`, `extraction_status`, `total_requirements`, `extracted_text`, `is_archived`.</td></tr><tr><td>`SpecRequirement`</td><td>`spec_requirements`</td><td>`req_code` (`REQ-001`), `clause_ref`, `parameter`, `expected_value`, `unit`, `operator` (`NLT`/`NMT`/`RANGE`/`EQUAL`), `uncertainty_flag`.</td></tr><tr><td>`InputDocument`</td><td>`input_documents`</td><td>`session_id`, `filename`, `file_hash`, `processing_status`, `extracted_text`, `document_metrics` (JSON).</td></tr><tr><td>`VariantFinding`</td><td>`variant_findings`</td><td>`spec_requirement_id`, `input_document_id`, `expected_value`, `observed_value`, `finding_category`, `evaluation_status` (`PASS`/`FAIL`/`REVIEW`/`MISSING`), `difference_explanation`, `linked_qms_event_id`.</td></tr><tr><td>`KnowledgeDocument`</td><td>`knowledge_documents`</td><td>`file_name`, `category`, `total_pages`, `total_chunks`, `status` (`INDEXED`), `content_summary`.</td></tr><tr><td>`DocumentChunk`</td><td>`document_chunks`</td><td>`document_id`, `page_number`, `section_title`, `content`, `embedding` (JSON array of 768 floats).</td></tr><tr><td>`Recommendation`</td><td>`recommendations`</td><td>Agent proposal: `title`, `proposed_action`, `status` (`PENDING`/`APPROVED`), `human_decision_by`, `human_decision_reason`, `decided_at`.</td></tr></tbody></table></div><hr/><h2>9. Security & 21 CFR Part 11 Regulatory Controls</h2><ol><li>**Electronic Signatures (`ApprovalModal.tsx`):** Requires password challenge and mandatory regulatory justification reason when approving/rejecting recommendations or lot dispositions.</li></ol><ol><li>**Audit Trail Integrity:** Immutable `AuditLog` captures user identity, timestamp, action, and full before/after JSON states.</li></ol><ol><li>**Data Immutability:** Strict soft-delete (`is_deleted=True`). Physical database deletion is prohibited.</li></ol><ol><li>**CRITICAL SECURITY GAP (Technical Debt):**</li></ol><p>   - In <code>backend/app/core/security.py#L35-L58</code>, <code>get_current_user</code> contains a demo fallback: if no token or an invalid token is provided, it automatically returns <code>CurrentUser(username="admin", role="Admin")</code>.</p><p>   - <strong>Remediation:</strong> This development fallback must be disabled before formal validation to prevent unauthenticated access.</p><hr/><h2>10. Prioritized Architectural Gaps & Technical Debt</h2><div class="table-wrap"><table><thead><tr><th>Priority</th><th>Issue</th><th>Location</th><th>Impact</th><th>Recommended Fix</th></tr></thead><tbody><tr><td>**P1**</td><td>Permissive Auth Fallback</td><td>`backend/app/core/security.py#L35`</td><td>Unauthenticated requests get `Admin` privileges.</td><td>Require strict JWT verification; reject requests without valid tokens.</td></tr><tr><td>**P1**</td><td>Wildcard CORS Setting</td><td>`backend/app/main.py#L32`</td><td>Overrides restrictive CORS with `*`.</td><td>Restrict origins strictly to `settings.BACKEND_CORS_ORIGINS`.</td></tr><tr><td>**P2**</td><td>In-Memory Vector Storage</td><td>`backend/app/services/hybrid_search.py`</td><td>Vectors cached in memory NumPy arrays; won't scale past 50k chunks.</td><td>Adopt native PostgreSQL `pgvector` or a dedicated vector database.</td></tr><tr><td>**P2**</td><td>Un-routed Legacy Routers</td><td>`backend/app/api/` (`jobs.py`, `quality.py`, etc.)</td><td>Dead code creating developer confusion.</td><td>Archive or cleanly refactor un-routed prototype routers.</td></tr><tr><td>**P2**</td><td>Synchronous Upload Workers</td><td>`backend/app/api/variant_analysis.py`</td><td>100+ document uploads block HTTP worker threads.</td><td>Offload document extraction to a Celery/Redis background worker queue.</td></tr><tr><td>**P3**</td><td>Automatic Database Seeding</td><td>`backend/app/main.py#L17-L18`</td><td>Injects synthetic records on every startup.</td><td>Gate seeder behind a command-line flag (`--seed`).</td></tr></tbody></table></div><hr/><h2>11. Verification Audit Summary</h2><ul><li>**Backend Tests:** 63 / 63 passed in 2.76s (`pytest backend/tests`).</li></ul><ul><li>**Frontend Build:** 0 errors in 15.30s (`npm run build`).</li></ul><ul><li>**No application source files were altered or deleted.**</li></ul>
+</body>
+</html>
